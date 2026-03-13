@@ -93,6 +93,24 @@ find_and_claim_port() {
     return 1
 }
 
+# Read a variable from docker env files (.env-local overrides .env)
+read_docker_env_var() {
+    local var_name=$1
+    local default_val=$2
+    local value="$default_val"
+    for f in "$REPO_ROOT/docker/.env" "$REPO_ROOT/docker/.env-local"; do
+        if [[ -f "$f" ]]; then
+            local v
+            v=$(grep -E "^${var_name}=" "$f" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'")
+            [[ -n "$v" ]] && value="$v"
+        fi
+    done
+    echo "$value"
+}
+
+DB_HOST=$(read_docker_env_var "DATABASE_HOST" "db")
+DB_PORT_ENV=$(read_docker_env_var "DATABASE_PORT" "5432")
+
 # Base ports (defaults from docker-compose.yml)
 BASE_NGINX=80
 BASE_SUPERSET=8088
@@ -156,7 +174,11 @@ print_connection_info() {
     echo "   Superset:   http://localhost:$SUPERSET_PORT"
     echo "   Nginx:      http://localhost:$NGINX_PORT"
     echo "   WebSocket:  localhost:$WEBSOCKET_PORT"
-    echo "   Database:   localhost:$DATABASE_PORT"
+    if [[ "$DB_HOST" == "db" || "$DB_HOST" == "localhost" || "$DB_HOST" == "127.0.0.1" ]]; then
+        echo "   Database:   localhost:$DATABASE_PORT"
+    else
+        echo "   Database:   $DB_HOST:$DB_PORT_ENV (external)"
+    fi
     echo "   Redis:      localhost:$REDIS_PORT"
     echo ""
 }
