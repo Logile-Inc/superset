@@ -30,6 +30,7 @@ import App from 'src/SqlLab/components/App';
 import { Loading } from '@superset-ui/core/components';
 import EditorAutoSync from 'src/SqlLab/components/EditorAutoSync';
 import useEffectEvent from 'src/hooks/useEffectEvent';
+import useSetSqlListener from 'src/SqlLab/hooks/useSetSqlListener';
 import { LocationProvider } from './LocationContext';
 
 export default function SqlLab() {
@@ -40,6 +41,7 @@ export default function SqlLab() {
     useSqlLabInitialState();
   const shouldInitialize = lastInitializedAt <= (fulfilledTimeStamp || 0);
   const dispatch = useDispatch();
+  useSetSqlListener();
 
   const initBootstrapData = useEffectEvent(
     (sqlLabInitialState: InitialState) => {

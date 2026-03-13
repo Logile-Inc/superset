@@ -114,6 +114,46 @@ WEBDRIVER_BASEURL_USER_FRIENDLY = (
 )
 SQLLAB_CTAS_NO_LIMIT = True
 
+# ── Embedding / iframe support ───────────────────────────────────────
+# Allow Speaql (and local dev servers) to embed Superset in an iframe.
+SPEAQL_ORIGIN = os.getenv("SPEAQL_ORIGIN", "http://localhost:5151")
+
+TALISMAN_ENABLED = True
+
+# Extend both prod and dev Talisman configs: add frame-ancestors and suppress
+# the X-Frame-Options header (CSP frame-ancestors is the modern replacement).
+from superset.config import (
+    TALISMAN_CONFIG as _TALISMAN_BASE,
+    TALISMAN_DEV_CONFIG as _TALISMAN_DEV_BASE,
+)
+
+
+def _patch_talisman(cfg: dict) -> dict:
+    csp = dict(cfg.get("content_security_policy", {}))
+    csp["frame-ancestors"] = ["'self'", SPEAQL_ORIGIN]
+    return {**cfg, "content_security_policy": csp, "frame_options": False}
+
+
+TALISMAN_CONFIG = _patch_talisman(_TALISMAN_BASE)
+TALISMAN_DEV_CONFIG = _patch_talisman(_TALISMAN_DEV_BASE)
+
+HTTP_HEADERS: dict = {}
+
+ENABLE_CORS = True
+CORS_OPTIONS = {
+    "supports_credentials": True,
+    "allow_headers": ["*"],
+    "resources": [r"/api/*", r"/sqllab/*"],
+    "origins": [SPEAQL_ORIGIN],
+}
+
+# Athena queries can be slow on cold start; increase timeouts
+SQLLAB_TIMEOUT = 300  # SQL Lab query timeout in seconds
+SUPERSET_WEBSERVER_TIMEOUT = 300  # Gunicorn worker timeout
+SQL_MAX_ROW = 100000
+# Per-database query timeout (applies to chart queries)
+SQLALCHEMY_QUERY_TIMEOUT = 300
+
 log_level_text = os.getenv("SUPERSET_LOG_LEVEL", "INFO")
 LOG_LEVEL = getattr(logging, log_level_text.upper(), logging.INFO)
 
