@@ -23,6 +23,7 @@
 import logging
 import os
 import sys
+import urllib.parse
 
 from celery.schedules import crontab
 from flask_caching.backends.filesystemcache import FileSystemCache
@@ -45,9 +46,14 @@ EXAMPLES_DB = os.getenv("EXAMPLES_DB")
 # The SQLAlchemy connection string.
 SQLALCHEMY_DATABASE_URI = (
     f"{DATABASE_DIALECT}://"
-    f"{DATABASE_USER}:{DATABASE_PASSWORD}@"
+    f"{DATABASE_USER}:{urllib.parse.quote_plus(DATABASE_PASSWORD)}@"
     f"{DATABASE_HOST}:{DATABASE_PORT}/{DATABASE_DB}"
 )
+
+# AWS RDS requires SSL
+SQLALCHEMY_ENGINE_OPTIONS = {
+    "connect_args": {"sslmode": "require"}
+}
 
 # Use environment variable if set, otherwise construct from components
 # This MUST take precedence over any other configuration
@@ -140,6 +146,17 @@ TALISMAN_DEV_CONFIG = _patch_talisman(_TALISMAN_DEV_BASE)
 HTTP_HEADERS: dict = {}
 
 ENABLE_CORS = True
+
+#testing-speaql
+# Required: Superset sits behind nginx which terminates HTTPS
+# Without this, Superset generates http:// links and redirects break
+ENABLE_PROXY_FIX = True
+
+# Required: session cookie must work cross-origin inside speaql's iframe
+# Without SameSite=None, browser blocks the cookie and user stays logged out
+SESSION_COOKIE_SAMESITE = "None"
+SESSION_COOKIE_SECURE = True
+
 CORS_OPTIONS = {
     "supports_credentials": True,
     "allow_headers": ["*"],

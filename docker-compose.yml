@@ -48,7 +48,7 @@ x-common-build: &common-build
 services:
   nginx:
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -72,7 +72,7 @@ services:
 
   db:
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -86,7 +86,7 @@ services:
 
   superset:
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -143,7 +143,7 @@ services:
       <<: *common-build
     command: ["/app/docker/docker-init.sh"]
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -181,7 +181,7 @@ services:
       - "127.0.0.1:${NODE_PORT:-9000}:9000"  # exposing the dynamic webpack dev server
     command: ["/app/docker/docker-frontend.sh"]
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -192,7 +192,7 @@ services:
       <<: *common-build
     command: ["/app/docker/docker-bootstrap.sh", "worker"]
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -217,7 +217,7 @@ services:
       <<: *common-build
     command: ["/app/docker/docker-bootstrap.sh", "beat"]
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
@@ -234,7 +234,7 @@ services:
       <<: *common-build
     command: ["/app/docker/docker-bootstrap.sh", "worker"]
     env_file:
-      - path: docker/.env # default
+      - path: docker/.env-local # default
         required: true
       - path: docker/.env-local # optional override
         required: false
